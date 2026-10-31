@@ -1,7 +1,11 @@
 from __future__ import annotations
 
+import os
+import subprocess
+import sys
 from pathlib import Path
 
+import pytest
 from typer.testing import CliRunner
 
 from repodoctor import __version__
@@ -199,3 +203,33 @@ def test_rules_command() -> None:
 def test_mcp_rejects_missing_root(tmp_path: Path) -> None:
     result = runner.invoke(app, ["mcp", "--root", str(tmp_path / "nope")])
     assert result.exit_code == 2
+
+
+# --- Legacy code pages (Windows CI logs, redirected output) -----------------------
+
+
+def _run_redirected(*args: str) -> subprocess.CompletedProcess[bytes]:
+    """Run the CLI in a subprocess whose stdout is a pipe using cp1252,
+    exactly like a Windows CI log or ``repodoctor scan . > out.txt``."""
+    src = str(Path(__file__).resolve().parents[1] / "src")
+    env = {**os.environ, "PYTHONIOENCODING": "cp1252"}
+    env["PYTHONPATH"] = os.pathsep.join(filter(None, [src, env.get("PYTHONPATH")]))
+    env.pop("PYTHONUTF8", None)
+    return subprocess.run(
+        [sys.executable, "-m", "repodoctor", *args], capture_output=True, env=env, timeout=60
+    )
+
+
+@pytest.mark.parametrize("extra", [[], ["-f", "markdown"], ["-f", "json"]])
+def test_redirected_output_on_legacy_code_page_does_not_crash(
+    sample_repo: Path, extra: list[str]
+) -> None:
+    proc = _run_redirected("scan", str(sample_repo), *extra)
+    assert proc.returncode == 0, proc.stderr.decode("utf-8", "replace")
+    assert b"UnicodeEncodeError" not in proc.stderr
+    assert b"made by daamles" in proc.stdout or extra == ["-f", "json"]
+
+
+def test_version_on_legacy_code_page() -> None:
+    proc = _run_redirected("--version")
+    assert proc.returncode == 0, proc.stderr.decode("utf-8", "replace")
