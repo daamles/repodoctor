@@ -1,0 +1,68 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "repodoctor"
+version = "0.1.0"
+description = "Read-only repository health scanner: code quality, leaked secrets and project structure."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{ name = "daamles" }]
+keywords = ["static-analysis", "secrets", "secret-scanning", "code-quality", "cli", "mcp", "claude"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Quality Assurance",
+]
+dependencies = [
+    "typer>=0.12",
+    "rich>=13.7",
+]
+
+[project.optional-dependencies]
+mcp = [
+    "mcp>=2.0,<3",
+]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+    "mcp>=2.0,<3",
+]
+
+[project.urls]
+Homepage = "https://github.com/daamles/repodoctor"
+Issues = "https://github.com/daamles/repodoctor/issues"
+Changelog = "https://github.com/daamles/repodoctor/blob/main/CHANGELOG.md"
+
+[project.scripts]
+repodoctor = "repodoctor.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/repodoctor"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/repodoctor", "tests", "README.md", "LICENSE", "CHANGELOG.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/fakes.py" = ["E501"]  # fake credentials are long by nature

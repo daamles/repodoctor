@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "generator": {
+    "name": "RepoDoctor",
+    "version": "0.1.0",
+    "author": "daamles"
+  },
+  "generated_at": "2026-10-31T12:00:00Z",
+  "root": "demo-shop",
+  "gitignore_enabled": true,
+  "ignore_sources": [
+    ".gitignore"
+  ],
+  "summary": {
+    "files": 7,
+    "bytes": 1307815,
+    "languages": {
+      "other": {
+        "files": 3,
+        "bytes": 1300074
+      },
+      "python": {
+        "files": 2,
+        "bytes": 7366
+      },
+      "php": {
+        "files": 1,
+        "bytes": 261
+      },
+      "javascript": {
+        "files": 1,
+        "bytes": 114
+      }
+    },
+    "findings": {
+      "error": 3,
+      "warning": 4,
+      "info": 3
+    },
+    "suppressed_findings": 0,
+    "ignored_files": 2,
+    "ignored_dirs": 0,
+    "skipped_dirs": 1,
+    "unreadable_files": 1,
+    "duration_seconds": 0.02
+  },
+  "rules": [
+    {
+      "rule_id": "RD001",
+      "rule_name": "large-file",
+      "description": "File is larger than the configured limit; consider Git LFS or removing it."
+    },
+    {
+      "rule_id": "RD002",
+      "rule_name": "todo-comment",
+      "description": "Leftover work marker (TODO, FIXME, HACK, XXX)."
+    },
+    {
+      "rule_id": "RD003",
+      "rule_name": "long-line",
+      "description": "Source file contains lines longer than the configured limit."
+    },
+    {
+      "rule_id": "RD004",
+      "rule_name": "long-file",
+      "description": "Source file has more lines than the configured limit."
+    },
+    {
+      "rule_id": "RD005",
+      "rule_name": "hardcoded-secret",
+      "description": "Possible credential committed to source (value is masked in reports)."
+    }
+  ],
+  "findings": [
+    {
+      "rule_id": "RD005",
+      "rule_name": "hardcoded-secret",
+      "severity": "error",
+      "path": "app/main.py",
+      "line": 3,
+      "message": "Possible AWS access key ID: AK********LK"
+    },
+    {
+      "rule_id": "RD005",
+      "rule_name": "hardcoded-secret",
+      "severity": "error",
+      "path": "includes/db.php",
+      "line": 2,
+      "message": "Possible database URL password: ********"
+    },
+    {
+      "rule_id": "RD005",
+      "rule_name": "hardcoded-secret",
+      "severity": "error",
+      "path": "public/payment.js",
+      "line": 1,
+      "message": "Possible Stripe live key: sk_l********Xa9S"
+    },
+    {
+      "rule_id": "RD004",
+      "rule_name": "long-file",
+      "severity": "warning",
+      "path": "app/legacy.py",
+      "line": null,
+      "message": "File has 1200 lines (limit 1000); consider splitting it."
+    },
+    {
+      "rule_id": "RD002",
+      "rule_name": "todo-comment",
+      "severity": "warning",
+      "path": "includes/db.php",
+      "line": 3,
+      "message": "FIXME: query built by string concatenation (SQL injection risk)"
+    },
+    {
+      "rule_id": "RD001",
+      "rule_name": "large-file",
+      "severity": "warning",
+      "path": "public/hero.png",
+      "line": null,
+      "message": "File is 1.2 MB (limit 1.0 MB); consider Git LFS or removing it."
+    },
+    {
+      "rule_id": "RD002",
+      "rule_name": "todo-comment",
+      "severity": "warning",
+      "path": "public/payment.js",
+      "line": 2,
+      "message": "HACK: Safari does not fire this event, poll instead"
+    },
+    {
+      "rule_id": "RD002",
+      "rule_name": "todo-comment",
+      "severity": "info",
+      "path": "README.md",
+      "line": 3,
+      "message": "TODO: write installation docs"
+    },
+    {
+      "rule_id": "RD002",
+      "rule_name": "todo-comment",
+      "severity": "info",
+      "path": "app/main.py",
+      "line": 7,
+      "message": "TODO: validate the cart before charging"
+    },
+    {
+      "rule_id": "RD003",
+      "rule_name": "long-line",
+      "severity": "info",
+      "path": "includes/db.php",
+      "line": 4,
+      "message": "1 line exceeds 120 characters (first: 136 chars)."
+    }
+  ]
+}
