@@ -12,6 +12,7 @@ Exit codes for ``scan``:
 
 from __future__ import annotations
 
+import contextlib
 import sys
 from enum import StrEnum
 from pathlib import Path
@@ -67,7 +68,26 @@ class OutputFormat(StrEnum):
     MARKDOWN = "markdown"
 
 
+def ensure_utf8_streams() -> None:
+    """Make stdout/stderr UTF-8 when they would otherwise use a legacy code page.
+
+    On Windows, output that is redirected (to a file, a pipe or a CI log) uses
+    the ANSI code page such as cp1252, which cannot encode the box-drawing and
+    symbol characters in the report and would crash with UnicodeEncodeError.
+    Interactive consoles are left alone: Rich writes to them via the Unicode
+    console API. ``errors="replace"`` guarantees output never crashes.
+    """
+    for stream in (sys.stdout, sys.stderr):
+        encoding = (getattr(stream, "encoding", None) or "").lower().replace("-", "")
+        reconfigure = getattr(stream, "reconfigure", None)
+        if encoding != "utf8" and reconfigure is not None:
+            # A stream that cannot be reconfigured is left as it is.
+            with contextlib.suppress(ValueError, OSError):
+                reconfigure(encoding="utf-8", errors="replace")
+
+
 def _version_callback(value: bool) -> None:
+    ensure_utf8_streams()
     if value:
         console.print(f"repodoctor {__version__} · {CREDIT}")
         raise typer.Exit()
@@ -92,6 +112,7 @@ def main(
     ] = False,
 ) -> None:
     """RepoDoctor analyses a project [bold]without executing or modifying it[/]."""
+    ensure_utf8_streams()
 
 
 @app.command("scan")
