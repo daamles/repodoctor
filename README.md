@@ -219,6 +219,28 @@ Every tool is annotated `readOnlyHint: true`. Paths are resolved against the
 first `--root`, and anything outside the allowed roots is refused, so an AI
 client cannot use RepoDoctor to read arbitrary directories.
 
+## Use it as an agent skill
+
+[`skills/repodoctor/SKILL.md`](skills/repodoctor/SKILL.md) teaches a coding
+agent **when** to run RepoDoctor (before a commit, push or release, or when
+you ask about leaked keys) and **how** to report the results: worst first,
+secrets never repeated, and "rotate the key first" when a real credential is
+found. It works with the CLI alone, and uses the MCP tools when they are
+connected.
+
+For Claude Code, copy the folder into your skills directory:
+
+```bash
+# for every project
+mkdir -p ~/.claude/skills && cp -r skills/repodoctor ~/.claude/skills/
+# or for one project only
+mkdir -p .claude/skills && cp -r skills/repodoctor .claude/skills/
+```
+
+Then ask _"Is this repo safe to push?"_ and the agent will run the scan and
+walk you through the findings. Tests in `tests/test_skill.py` keep the skill in
+sync with the real rules, options and MCP tools.
+
 ## How it works
 
 ```text
@@ -244,7 +266,7 @@ service.py ──────┘        │              └── formatting.py
 
 ```bash
 pip install -e ".[dev]"
-pytest                          # 200+ tests
+pytest                          # 220+ tests
 ruff check . && ruff format --check .
 repodoctor scan . --fail-on warning   # RepoDoctor checks itself in CI
 python examples/make_demo.py    # regenerate the example outputs

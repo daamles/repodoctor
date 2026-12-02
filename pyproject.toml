@@ -50,7 +50,7 @@ repodoctor = "repodoctor.cli:app"
 packages = ["src/repodoctor"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src/repodoctor", "tests", "README.md", "LICENSE", "CHANGELOG.md"]
+include = ["src/repodoctor", "skills", "tests", "README.md", "LICENSE", "CHANGELOG.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

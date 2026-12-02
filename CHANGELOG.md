@@ -4,6 +4,22 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Agent skill in `skills/repodoctor/SKILL.md`: tells coding agents (Claude Code
+  and others) when to run RepoDoctor, how to explain findings and how to handle
+  leaked secrets safely. Tests keep it in sync with the rules, CLI options and
+  MCP tools.
+
+### Fixed
+
+- `repodoctor` no longer crashes with `UnicodeEncodeError` on Windows when its
+  output is redirected to a file, a pipe or a CI log.
+- `examples/make_demo.py --project DIR` keeps the demo project so it can be
+  scanned by hand.
+
 ## [0.1.0] - 2026-10-31
 
 First public release.
