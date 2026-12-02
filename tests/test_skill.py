@@ -10,7 +10,7 @@ import re
 from pathlib import Path
 
 import pytest
-from typer.testing import CliRunner
+import typer
 
 from repodoctor import __version__
 from repodoctor.checks import DEFAULT_CHECKS
@@ -57,13 +57,25 @@ def test_every_rule_is_documented() -> None:
         assert check.rule_name in body, f"{check.rule_name} missing from SKILL.md"
 
 
+def scan_options() -> set[str]:
+    """Every option name the ``scan`` command accepts, read from the command itself.
+
+    Introspecting the Click command (rather than parsing ``--help``) keeps the
+    test independent of terminal width and colour, which differ in CI.
+    """
+    command = typer.main.get_command(app)
+    params = command.commands["scan"].params  # type: ignore[attr-defined]
+    return {name for param in params for name in (*param.opts, *param.secondary_opts)}
+
+
 def test_documented_options_exist() -> None:
     _, body = frontmatter_and_body()
-    help_text = CliRunner().invoke(app, ["scan", "--help"], env={"COLUMNS": "200"}).stdout
+    known = scan_options()
+    assert "--fail-on" in known  # sanity check that introspection works
     options = set(re.findall(r"`(--[a-z-]+)", body))
     assert options, "expected the skill to document some options"
     for option in options:
-        assert option in help_text, f"SKILL.md mentions unknown option {option}"
+        assert option in known, f"SKILL.md mentions unknown option {option}"
 
 
 def test_mcp_tool_names_match_server() -> None:
